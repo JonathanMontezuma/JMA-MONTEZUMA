@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#3b6fd4">
+<title>JMA Montezuma</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef1f6;color:#222}
+body{display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select{font-family:inherit;font-size:16px}
+
+/* ---------- LOGIN ---------- */
+#login{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#3b6fd4,#2a4fa8)}
+#login .card{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:28px 22px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#login h1{text-align:center;font-size:26px;margin:0 0 4px;color:#2a4fa8;letter-spacing:.5px}
+#login .sub{text-align:center;font-size:13px;color:#777;margin-bottom:22px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:#555;margin-bottom:5px;font-weight:600}
+.field input{width:100%;padding:12px 14px;border:1.5px solid #d5dbe6;border-radius:10px;outline:none;background:#fafbfd}
+.field input:focus{border-color:#3b6fd4;background:#fff}
+.btn{width:100%;padding:13px;border-radius:10px;font-size:16px;font-weight:700;background:#3b6fd4;color:#fff}
+.btn:active{opacity:.85}
+.btn.green{background:#2e9e5b}
+.btn.gray{background:#8a94a6}
+.btn.red{background:#d9534f}
+.btn.small{width:auto;padding:9px 16px;font-size:14px}
+.link{display:block;text-align:center;margin-top:14px;color:#3b6fd4;font-size:14px;font-weight:600;background:none;width:100%}
+.msg{font-size:13px;text-align:center;margin-top:10px;min-height:18px}
+.msg.err{color:#d9534f}
+.msg.ok{color:#2e9e5b}
+
+/* ---------- APP ---------- */
+#app{flex:1;display:none;flex-direction:column;overflow:hidden}
+.topbar{background:#3b6fd4;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.topbar h2{margin:0;font-size:17px;font-weight:700}
+.topbar .who{font-size:12px;opacity:.9}
+.topbar button{background:rgba(255,255,255,.2);color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.content{flex:1;overflow-y:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h3{margin:0 0 10px;font-size:16px;color:#2a4fa8}
+.big-btn{background:#fff;border-radius:14px;padding:22px;margin-bottom:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08);width:100%;font-size:16px;font-weight:700;color:#333}
+.big-btn .ico{display:block;font-size:30px;margin-bottom:6px}
+.big-btn.green .ico{color:#2e9e5b}
+.big-btn:active{background:#f3f6fb}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1f6}
+.row:last-child{border-bottom:none}
+.row .name{font-weight:600;font-size:15px}
+.row .meta{font-size:12px;color:#888}
+.row .val{font-weight:700;color:#2a4fa8}
+.empty{text-align:center;color:#999;font-size:14px;padding:18px 0}
+.tabs{display:flex;background:#fff;border-top:1px solid #e2e7ef}
+.tabs button{flex:1;padding:9px 0 8px;background:none;font-size:11px;color:#8a94a6;display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+.tabs button .ti{font-size:19px}
+.tabs button.active{color:#3b6fd4}
+.tabs button.active .ti{transform:scale(1.08)}
+.tabpage{display:none}
+.tabpage.active{display:block}
+.inline{display:flex;gap:8px}
+.inline input{flex:1}
+.mini{padding:10px 12px;border-radius:9px;font-size:14px;font-weight:600;background:#3b6fd4;color:#fff}
+.mini.red{background:#d9534f}
+.mini.gray{background:#8a94a6}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #eef1f6}
+.list-item:last-child{border-bottom:none}
+.list-item .info{flex:1;min-width:0}
+.list-item .info b{display:block;font-size:15px}
+.list-item .info span{font-size:12px;color:#888}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#e8eefb;color:#2a4fa8}
+.badge.admin{background:#fde9c8;color:#a86a00}
+.badge.pend{background:#fde2e1;color:#c0392b}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;color:#2a4fa8;padding-top:10px;margin-top:6px;border-top:2px solid #e2e7ef}
+.qty{width:64px;padding:8px;border:1.5px solid #d5dbe6;border-radius:8px;text-align:center}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:400px;max-height:85vh;overflow-y:auto}
+.modal h3{margin:0 0 14px;font-size:17px;color:#2a4fa8}
+.modal .btn{margin-top:8px}
+.hint{font-size:12px;color:#888;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="card">
+    <h1>JMA Montezuma</h1>
+    <div class="sub">Sistema de ventas</div>
+    <div class="field">
+      <label>Usuario</label>
+      <input id="lgUser" type="text" autocomplete="off" autocapitalize="none">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input id="lgPass" type="password">
+    </div>
+    <button class="btn" onclick="doLogin()">Iniciar sesión</button>
+    <div id="lgMsg" class="msg"></div>
+    <button class="link" id="btnRegister" onclick="showRegister()">Solicitar 1er administrador / Registrarse</button>
+  </div>
+</div>
+
+<!-- ============ REGISTRO ============ -->
+<div id="register" style="display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#3b6fd4,#2a4fa8);overflow-y:auto">
+  <div class="card" style="width:100%;max-width:380px">
+    <h1 style="text-align:center;font-size:22px;margin:0 0 4px;color:#2a4fa8">JMA Montezuma</h1>
+    <div class="sub" style="text-align:center;font-size:13px;color:#777;margin-bottom:20px">Registro de administrador</div>
+    <div class="field">
+      <label>Nombre</label>
+      <input id="rgName" type="text" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Usuario</label>
+      <input id="rgUser" type="text" autocomplete="off" autocapitalize="none">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input id="rgPass" type="password">
+    </div>
+    <div class="field">
+      <label>Confirmar contraseña</label>
+      <input id="rgPass2" type="password">
+    </div>
+    <button class="btn green" onclick="doRegister()">Registrarse como administrador</button>
+    <div id="rgMsg" class="msg"></div>
+    <button class="link" onclick="showLogin()">Volver a iniciar sesión</button>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+  <div class="topbar">
+    <div>
+      <h2>JMA Montezuma</h2>
+      <div class="who" id="whoAmI"></div>
+    </div>
+    <button onclick="logout()">Salir</button>
+  </div>
+
+  <div class="content" id="content">
+
+    <!-- CAJA -->
+    <div class="tabpage active" id="page-caja">
+      <button class="big-btn green" onclick="openPedido()"><span class="ico">＋</span>NUEVO PEDIDO</button>
+      <button class="big-btn" onclick="openGasto()"><span class="ico" style="color:#2e9e5b">💵</span>AGREGAR NUEVO GASTO</button>
+
+      <div class="card">
+        <h3>Historial de actividad</h3>
+        <div id="histList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Resumen de caja</h3>
+        <div id="cajaResumen"></div>
+      </div>
+    </div>
+
+    <!-- ARTÍCULOS -->
+    <div class="tabpage" id="page-articulos">
+      <div class="card">
+        <h3>Agregar artículo</h3>
+        <div class="inline">
+          <input id="artName" placeholder="Nombre del artículo">
+          <input id="artPrice" type="number" inputmode="decimal" placeholder="Precio" style="max-width:110px">
+        </div>
+        <button class="btn green" style="margin-top:10px" onclick="addArticulo()">Agregar</button>
+      </div>
+      <div class="card">
+        <h3>Artículos</h3>
+        <div id="artList"></div>
+      </div>
+    </div>
+
+    <!-- VENDEDORES (solo admin) -->
+    <div class="tabpage" id="page-vendedores">
+      <div class="card">
+        <h3>Registrar vendedor</h3>
+        <div class="field"><label>Nombre</label><input id="vdName"></div>
+        <div class="field"><label>Usuario</label><input id="vdUser" autocapitalize="none"></div>
+        <div class="field"><label>Contraseña</label><input id="vdPass" type="password"></div>
+        <button class="btn green" onclick="addVendedor()">Registrar vendedor</button>
+        <div id="vdMsg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h3>Personal</h3>
+        <div id="vdList"></div>
+      </div>
+    </div>
+
+    <!-- PEDIDOS -->
+    <div class="tabpage" id="page-pedidos">
+      <div class="card">
+        <h3>Pedidos</h3>
+        <div id="pedList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="caja" onclick="switchTab('caja')"><span class="ti">🏠</span>Caja</button>
+    <button data-tab="articulos" onclick="switchTab('articulos')"><span class="ti">📦</span>Artículos</button>
+    <button data-tab="pedidos" onclick="switchTab('pedidos')"><span class="ti">🧾</span>Pedidos</button>
+    <button data-tab="vendedores" id="tabVendedores" onclick="switchTab('vendedores')"><span class="ti">👥</span>Personal</button>
+  </div>
+</div>
+
+<!-- MODAL PEDIDO -->
+<div class="overlay" id="ovPedido">
+  <div class="modal">
+    <h3>Nuevo pedido</h3>
+    <div id="pedItems"></div>
+    <div class="total"><span>Total</span><span id="pedTotal">$0.00</span></div>
+    <button class="btn green" onclick="savePedido()">Guardar pedido</button>
+    <button class="btn gray" onclick="closeOverlay('ovPedido')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL GASTO -->
+<div class="overlay" id="ovGasto">
+  <div class="modal">
+    <h3>Nuevo gasto</h3>
+    <div class="field"><label>Descripción</label><input id="gsDesc"></div>
+    <div class="field"><label>Monto</label><input id="gsMonto" type="number" inputmode="decimal"></div>
+    <button class="btn green" onclick="saveGasto()">Guardar gasto</button>
+    <button class="btn gray" onclick="closeOverlay('ovGasto')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+/* ================= ALMACENAMIENTO ================= */
+const DB = {
+  load(k, def){ try{ const v = localStorage.getItem('jma_'+k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  save(k, v){ localStorage.setItem('jma_'+k, JSON.stringify(v)); }
+};
+
+let usuarios = DB.load('usuarios', []);   // {id,name,user,pass,role:'admin'|'vendedor',status:'activo'|'pendiente'}
+let articulos = DB.load('articulos', []); // {id,name,price}
+let pedidos = DB.load('pedidos', []);     // {id,fecha,vendedor,items:[{name,qty,price}],total}
+let gastos = DB.load('gastos', []);       // {id,fecha,desc,monto,vendedor}
+let actividad = DB.load('actividad', []); // {fecha,texto,quien}
+let currentUser = null;
+
+function persist(){
+  DB.save('usuarios', usuarios);
+  DB.save('articulos', articulos);
+  DB.save('pedidos', pedidos);
+  DB.save('gastos', gastos);
+  DB.save('actividad', actividad);
+}
+function logAct(texto){
+  actividad.unshift({fecha:new Date().toISOString(), texto, quien: currentUser ? currentUser.name : 'Sistema'});
+  if(actividad.length > 50) actividad.length = 50;
+  persist();
+}
+function money(n){ return '$' + Number(n).toFixed(2); }
+function fechaCorta(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short'});
+}
+
+/* ================= LOGIN / REGISTRO ================= */
+function showRegister(){
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('register').style.display = 'flex';
+}
+function showLogin(){
+  document.getElementById('register').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+}
+
+function doRegister(){
+  const name = document.getElementById('rgName').value.trim();
+  const user = document.getElementById('rgUser').value.trim().toLowerCase();
+  const pass = document.getElementById('rgPass').value;
+  const pass2 = document.getElementById('rgPass2').value;
+  const msg = document.getElementById('rgMsg');
+  msg.className = 'msg err';
+
+  if(!name || !user || !pass){ msg.textContent = 'Completa todos los campos.'; return; }
+  if(pass.length < 4){ msg.textContent = 'La contraseña debe tener al menos 4 caracteres.'; return; }
+  if(pass !== pass2){ msg.textContent = 'Las contraseñas no coinciden.'; return; }
+  if(usuarios.some(u => u.user === user)){ msg.textContent = 'Ese usuario ya existe.'; return; }
+
+  const hayAdmin = usuarios.some(u => u.role === 'admin');
+  if(hayAdmin){
+    // Ya existe admin: se registra como vendedor pendiente de aprobación
+    usuarios.push({id:Date.now(), name, user, pass, role:'vendedor', status:'pendiente'});
+    persist();
+    msg.className = 'msg ok';
+    msg.textContent = 'Solicitud enviada. Un administrador debe aprobar tu cuenta.';
+    setTimeout(()=>{ showLogin(); document.getElementById('rgMsg').textContent=''; }, 1800);
+    return;
+  }
+
+  // Primer usuario = administrador
+  usuarios.push({id:Date.now(), name, user, pass, role:'admin', status:'activo'});
+  persist();
+  msg.className = 'msg ok';
+  msg.textContent = 'Administrador creado. Ya puedes iniciar sesión.';
+  setTimeout(()=>{ showLogin(); document.getElementById('rgMsg').textContent=''; }, 1500);
+}
+
+function doLogin(){
+  const user = document.getElementById('lgUser').value.trim().toLowerCase();
+  const pass = document.getElementById('lgPass').value;
+  const msg = document.getElementById('lgMsg');
+  msg.className = 'msg err';
+
+  const u = usuarios.find(x => x.user === user && x.pass === pass);
+  if(!u){ msg.textContent = 'Usuario o contraseña incorrectos.'; return; }
+  if(u.status === 'pendiente'){ msg.textContent = 'Tu cuenta está pendiente de aprobación.'; return; }
+
+  currentUser = u;
+  document.getElementById('lgMsg').textContent = '';
+  document.getElementById('lgPass').value = '';
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('whoAmI').textContent = u.name + ' · ' + (u.role === 'admin' ? 'Administrador' : 'Vendedor');
+  document.getElementById('tabVendedores').style.display = u.role === 'admin' ? '' : 'none';
+  switchTab('caja');
+  renderAll();
+}
+
+function logout(){
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('lgUser').value = '';
+  document.getElementById('lgPass').value = '';
+}
+
+/* ================= NAVEGACIÓN ================= */
+function switchTab(tab){
+  document.querySelectorAll('.tabpage').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+}
+
+/* ================= ARTÍCULOS ================= */
+function addArticulo(){
+  const name = document.getElementById('artName').value.trim();
+  const price = parseFloat(document.getElementById('artPrice').value);
+  if(!name || isNaN(price) || price < 0){ alert('Escribe nombre y precio válido.'); return; }
+  articulos.push({id:Date.now(), name, price});
+  document.getElementById('artName').value = '';
+  document.getElementById('artPrice').value = '';
+  logAct('Artículo agregado: ' + name);
+  persist(); renderAll();
+}
+function deleteArticulo(id){
+  if(!confirm('¿Eliminar artículo?')) return;
+  const a = articulos.find(x => x.id === id);
+  articulos = articulos.filter(x => x.id !== id);
