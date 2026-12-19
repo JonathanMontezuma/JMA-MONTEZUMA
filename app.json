@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "jma-montezuma-store",
+    "slug": "snack-f6189e1f-88fa-420b-b66c-bfddef4ab590",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "description": "Pos Móvil para clientes, ventas, inventario, cobros y muchos más. "
+  }
+}
